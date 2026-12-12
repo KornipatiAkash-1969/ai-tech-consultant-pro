@@ -135,7 +135,7 @@ async def health():
     return {
         "status": "ok",
         "service": "task1-knowledge-brain",
-        "mode": "anthropic" if settings.has_anthropic_key else "local_fallback",
+        "mode": settings.active_llm_mode,
         "primary_model": settings.claude_primary_model,
         "fast_model": settings.claude_fast_model,
         "active_articles": article_count,

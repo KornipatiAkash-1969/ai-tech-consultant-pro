@@ -28,7 +28,7 @@ export function createInboxRouter(knowledgeClient = new KnowledgeClient()): expr
     res.json({
       status: 'ok',
       service: 'task2-inbox-agent',
-      mode: config.hasAnthropicKey ? 'anthropic' : 'local_fallback',
+      mode: config.activeLlmMode,
       knowledge_brain_reachable: kb.reachable,
       knowledge_brain_error: kb.error || null,
       total_emails: totalEmails,

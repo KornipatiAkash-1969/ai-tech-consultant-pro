@@ -4,6 +4,8 @@ import json
 import re
 from dataclasses import dataclass
 
+import httpx
+
 from app.config import settings
 
 
@@ -297,50 +299,87 @@ async def analyze_transcript(
     chunks = chunk_transcript(raw_text)
     chosen_model, routing_reason = _select_routed_model(len(chunks), is_followup, model_override)
 
-    if settings.has_anthropic_key:
+    if settings.has_anthropic_key or settings.has_gemini_key:
         try:
-            import anthropic
-
-            client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
             merged_reqs: list[dict] = []
             deadlines: list[str] = []
             removals: list[str] = []
             open_qs: list[str] = []
             total_cost = 0.0
+            live_mode = "anthropic" if settings.has_anthropic_key else "gemini_fallback"
+            effective_model = chosen_model if settings.has_anthropic_key else settings.gemini_model
+            effective_reason = (
+                routing_reason
+                if settings.has_anthropic_key
+                else f"Secondary live LLM ({settings.gemini_model}; ANTHROPIC_API_KEY unset)"
+            )
+            system_msg = (
+                "You are the Transcript Analyst agent. Extract explicit client requirements, "
+                "deadlines, removals, and open questions from this meeting transcript segment. "
+                "Preserve exact speaker+timestamp citations in source_passage. Never invent commitments. "
+                "Return strict JSON: {requirements:[{canonical_key,description,source_passage,status,priority,explicit_or_inferred,acceptance_criteria}], "
+                "constraints_and_deadlines:[], explicit_removals:[], open_questions:[]}."
+            )
 
-            for chunk_idx, chunk in enumerate(chunks, start=1):
-                resp = await client.messages.create(
-                    model=chosen_model,
-                    max_tokens=1100,
-                    temperature=0,
-                    system=(
-                        "You are the Transcript Analyst agent. Extract explicit client requirements, "
-                        "deadlines, removals, and open questions from this meeting transcript segment. "
-                        "Preserve exact speaker+timestamp citations in source_passage. Never invent commitments. "
-                        "Return strict JSON: {requirements:[{canonical_key,description,source_passage,status,priority,explicit_or_inferred,acceptance_criteria}], "
-                        "constraints_and_deadlines:[], explicit_removals:[], open_questions:[]}."
-                    ),
-                    messages=[
-                        {
-                            "role": "user",
-                            "content": f"Is Followup: {is_followup}\nSegment {chunk_idx}/{len(chunks)}:\n{chunk}",
-                        }
-                    ],
-                )
-                txt = "".join(
-                    b.text for b in resp.content if getattr(b, "type", "") == "text"
-                )
-                s, e = txt.find("{"), txt.rfind("}")
-                if s != -1 and e != -1:
-                    parsed = json.loads(txt[s : e + 1])
-                    merged_reqs.extend(parsed.get("requirements", []))
-                    deadlines.extend(parsed.get("constraints_and_deadlines", []))
-                    removals.extend(parsed.get("explicit_removals", []))
-                    open_qs.extend(parsed.get("open_questions", []))
-                in_tok = getattr(resp.usage, "input_tokens", 0)
-                out_tok = getattr(resp.usage, "output_tokens", 0)
-                is_haiku = "haiku" in chosen_model.lower()
-                total_cost += (in_tok * (0.8 if is_haiku else 3.0) + out_tok * (4.0 if is_haiku else 15.0)) / 1_000_000
+            if settings.has_anthropic_key:
+                import anthropic
+
+                client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
+                for chunk_idx, chunk in enumerate(chunks, start=1):
+                    resp = await client.messages.create(
+                        model=chosen_model,
+                        max_tokens=1100,
+                        temperature=0,
+                        system=system_msg,
+                        messages=[
+                            {
+                                "role": "user",
+                                "content": f"Is Followup: {is_followup}\nSegment {chunk_idx}/{len(chunks)}:\n{chunk}",
+                            }
+                        ],
+                    )
+                    txt = "".join(
+                        b.text for b in resp.content if getattr(b, "type", "") == "text"
+                    )
+                    s, e = txt.find("{"), txt.rfind("}")
+                    if s != -1 and e != -1:
+                        parsed = json.loads(txt[s : e + 1])
+                        merged_reqs.extend(parsed.get("requirements", []))
+                        deadlines.extend(parsed.get("constraints_and_deadlines", []))
+                        removals.extend(parsed.get("explicit_removals", []))
+                        open_qs.extend(parsed.get("open_questions", []))
+                    in_tok = getattr(resp.usage, "input_tokens", 0)
+                    out_tok = getattr(resp.usage, "output_tokens", 0)
+                    is_haiku = "haiku" in chosen_model.lower()
+                    total_cost += (in_tok * (0.8 if is_haiku else 3.0) + out_tok * (4.0 if is_haiku else 15.0)) / 1_000_000
+            else:
+                async with httpx.AsyncClient(timeout=18.0) as hclient:
+                    for chunk_idx, chunk in enumerate(chunks, start=1):
+                        g_resp = await hclient.post(
+                            f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent",
+                            headers={"x-goog-api-key": settings.gemini_api_key, "Content-Type": "application/json"},
+                            json={
+                                "systemInstruction": {"parts": [{"text": system_msg}]},
+                                "contents": [
+                                    {
+                                        "role": "user",
+                                        "parts": [{"text": f"Is Followup: {is_followup}\nSegment {chunk_idx}/{len(chunks)}:\n{chunk}"}],
+                                    }
+                                ],
+                                "generationConfig": {"temperature": 0, "maxOutputTokens": 1100},
+                            },
+                        )
+                        g_resp.raise_for_status()
+                        g_json = g_resp.json()
+                        parts = g_json.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                        txt = "".join(str(p.get("text", "")) for p in parts)
+                        s, e = txt.find("{"), txt.rfind("}")
+                        if s != -1 and e != -1:
+                            parsed = json.loads(txt[s : e + 1])
+                            merged_reqs.extend(parsed.get("requirements", []))
+                            deadlines.extend(parsed.get("constraints_and_deadlines", []))
+                            removals.extend(parsed.get("explicit_removals", []))
+                            open_qs.extend(parsed.get("open_questions", []))
 
             # Deduplicate by canonical_key
             deduped: list[dict] = []
@@ -370,9 +409,9 @@ async def analyze_transcript(
                     "constraints_and_deadlines": list(dict.fromkeys(deadlines)),
                     "explicit_removals": list(dict.fromkeys(removals)),
                     "open_questions": list(dict.fromkeys(open_qs)),
-                    "mode": "anthropic",
-                    "model": chosen_model,
-                    "routing_reason": routing_reason,
+                    "mode": live_mode,
+                    "model": effective_model,
+                    "routing_reason": effective_reason,
                     "cost_usd": round(total_cost, 6),
                     "estimated_claude_cost_usd": round(total_cost, 6),
                 }

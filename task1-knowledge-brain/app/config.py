@@ -16,6 +16,8 @@ class Settings:
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "").strip()
     claude_primary_model: str = os.getenv("CLAUDE_PRIMARY_MODEL", "claude-sonnet-4-20250514")
     claude_fast_model: str = os.getenv("CLAUDE_FAST_MODEL", "claude-3-5-haiku-20241022")
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     task1_port: int = int(os.getenv("TASK1_PORT", "8001"))
     kb_api_token: str = os.getenv("KB_API_TOKEN", "dev-internal-token")
     kb_sitemap_url: str = os.getenv(
@@ -36,6 +38,18 @@ class Settings:
     @property
     def has_anthropic_key(self) -> bool:
         return bool(self.anthropic_api_key)
+
+    @property
+    def has_gemini_key(self) -> bool:
+        return bool(self.gemini_api_key)
+
+    @property
+    def active_llm_mode(self) -> str:
+        if self.has_anthropic_key:
+            return "anthropic"
+        if self.has_gemini_key:
+            return "gemini_fallback"
+        return "local_fallback"
 
 
 settings = Settings()

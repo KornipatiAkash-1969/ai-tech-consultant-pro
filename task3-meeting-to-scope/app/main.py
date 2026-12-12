@@ -283,7 +283,7 @@ async def health():
     return {
         "status": "ok",
         "service": "task3-meeting-to-scope",
-        "mode": "anthropic" if settings.has_anthropic_key else "local_fallback",
+        "mode": settings.active_llm_mode,
         "knowledge_brain_reachable": kb_reachable,
         "knowledge_brain_error": kb_error,
         "projects": proj_cnt,
