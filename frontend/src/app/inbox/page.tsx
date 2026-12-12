@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   Inbox,
   Lock,
   Plus,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
+import { FormattedText } from '@/components/design-system/FormattedText';
 import {
   Badge,
   Button,
@@ -93,6 +95,7 @@ export default function InboxPage() {
     sent: Array<{ id: string; final_body: string; created_at: string }>;
   } | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [replyMode, setReplyMode] = useState<'edit' | 'preview'>('edit');
   const [correctionReason, setCorrectionReason] = useState('');
   const [drafting, setDrafting] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -409,7 +412,7 @@ export default function InboxPage() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                       {latestDraft.evidence.length > 0 && (
-                        <div className="space-y-1.5">
+                        <div className="space-y-2">
                           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                             Task 1 Knowledge Evidence
                           </div>
@@ -420,24 +423,55 @@ export default function InboxPage() {
                                 href={ev.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-medium text-indigo-700 hover:underline"
+                                className="evidence-chip"
                               >
-                                {ev.title} ({(ev.relevance * 100).toFixed(0)}%)
+                                <span className="truncate">{ev.title}</span>
+                                <Badge tone="indigo" className="px-2 py-0 text-[11px]">
+                                  {(ev.relevance * 100).toFixed(0)}%
+                                </Badge>
+                                <ExternalLink className="h-3 w-3 shrink-0 text-indigo-600" />
                               </a>
                             ))}
                           </div>
                         </div>
                       )}
 
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-slate-700">
-                          Draft Reply (edit before sending if corrections are needed)
-                        </label>
-                        <Textarea
-                          rows={7}
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                        />
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="block text-xs font-medium text-slate-700">
+                            Draft Reply (edit before sending if corrections are needed)
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={replyMode === 'edit' ? 'primary' : 'secondary'}
+                              onClick={() => setReplyMode('edit')}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={replyMode === 'preview' ? 'primary' : 'secondary'}
+                              onClick={() => setReplyMode('preview')}
+                            >
+                              Preview
+                            </Button>
+                          </div>
+                        </div>
+                        {replyMode === 'preview' ? (
+                          <div className="answer-surface">
+                            <FormattedText text={replyText} />
+                          </div>
+                        ) : (
+                          <textarea
+                            rows={9}
+                            value={replyText}
+                            onChange={(e) => setReplyText(e.target.value)}
+                            className="draft-textarea"
+                          />
+                        )}
                       </div>
 
                       <div>
@@ -451,7 +485,7 @@ export default function InboxPage() {
                         />
                       </div>
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <Button
                           size="sm"
                           variant="success"
@@ -490,13 +524,16 @@ export default function InboxPage() {
                       </div>
 
                       {detail.sent.length > 0 && (
-                        <div className="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
-                          <span>
-                            <strong>Simulated Outbox Delivered:</strong> {detail.sent[0].id} at {detail.sent[0].created_at}
-                          </span>
-                          <Button size="sm" variant="danger" onClick={handleFlagQualityDrop}>
-                            Flag Quality Drop (Revoke Autonomy)
-                          </Button>
+                        <div className="outbox-banner">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                            <span className="truncate">
+                              <strong>Outbox Delivered:</strong> {detail.sent[0].id} · {detail.sent[0].created_at}
+                            </span>
+                          </div>
+                          <button type="button" onClick={handleFlagQualityDrop} className="btn-outline-danger">
+                            Flag Quality Drop
+                          </button>
                         </div>
                       )}
                     </CardContent>
