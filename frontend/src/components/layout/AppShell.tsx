@@ -57,8 +57,13 @@ export function AppShell({
   }, []);
 
   const currentNav = NAV_ITEMS.find((n) => n.href === route) || NAV_ITEMS[0];
+  const task1Mode = health?.task1.data?.mode;
   const modeLabel =
-    health?.task1.data?.mode === 'anthropic' ? 'Claude Live API' : 'Local Fallback Mode';
+    task1Mode === 'anthropic'
+      ? 'Claude Live API'
+      : task1Mode === 'gemini_fallback'
+      ? 'Gemini Live Fallback'
+      : 'Local Fallback Mode';
 
   const handleNav = (href: RouteKey) => {
     onNavigate(href);
@@ -189,7 +194,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Badge tone={health?.task1.data?.mode === 'anthropic' ? 'indigo' : 'amber'}>
+            <Badge tone={task1Mode === 'anthropic' || task1Mode === 'gemini_fallback' ? 'indigo' : 'amber'}>
               {modeLabel}
             </Badge>
             <Badge tone={health?.task1.ok && health?.task2.ok && health?.task3.ok ? 'emerald' : 'rose'}>

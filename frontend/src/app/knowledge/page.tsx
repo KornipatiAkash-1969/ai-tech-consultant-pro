@@ -26,8 +26,17 @@ import {
   Select,
   Textarea,
 } from '@/components/design-system/ui';
+import { FormattedText } from '@/components/design-system/FormattedText';
 import { useToast } from '@/components/design-system/Toast';
 import { apiFetch, TASK1_URL } from '@/lib/api';
+
+function resolveScreenshotUrl(rawUrl: string): string {
+  const idx = rawUrl.indexOf('/assets/screenshots/');
+  if (idx !== -1) {
+    return `${TASK1_URL}${rawUrl.slice(idx)}`;
+  }
+  return rawUrl.startsWith('/') ? `${TASK1_URL}${rawUrl}` : rawUrl;
+}
 
 interface SourceRef {
   title: string;
@@ -356,9 +365,9 @@ export default function KnowledgePage() {
                     {result.mode} · {result.model}
                   </span>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">
-                    {result.answer}
+                <CardContent className="space-y-5">
+                  <div className="answer-surface">
+                    <FormattedText text={result.answer} />
                   </div>
 
                   {result.needs_human && result.escalation_id && (
@@ -373,23 +382,39 @@ export default function KnowledgePage() {
                   )}
 
                   {result.image_references.length > 0 && (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <ImageIcon className="h-3.5 w-3.5" />
+                        <ImageIcon className="h-3.5 w-3.5 text-indigo-600" />
                         Multimodal Screenshot Evidence
                       </h4>
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        {result.image_references.map((img, i) => (
-                          <div key={i} className="rounded-xl border border-slate-200 p-3 space-y-2">
-                            <img
-                              src={img.image_url.startsWith('/') ? `${TASK1_URL}${img.image_url}` : img.image_url}
-                              alt={img.alt_text || 'Screenshot evidence'}
-                              className="w-full rounded-lg border border-slate-100 object-cover"
-                            />
-                            <p className="text-xs font-medium text-slate-800">{img.article_title}</p>
-                            <p className="text-[11px] text-slate-500">{img.vision_description}</p>
-                          </div>
-                        ))}
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        {result.image_references.map((img, i) => {
+                          const resolvedSrc = resolveScreenshotUrl(img.image_url);
+                          return (
+                            <div key={i} className="screenshot-card">
+                              <a
+                                href={resolvedSrc}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="block screenshot-frame"
+                                title="Open full screenshot"
+                              >
+                                <img
+                                  src={resolvedSrc}
+                                  alt={img.alt_text || 'Screenshot evidence'}
+                                  className="screenshot-img"
+                                />
+                              </a>
+                              <div className="p-3.5 space-y-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-xs font-semibold text-slate-900">{img.article_title}</p>
+                                  <Badge tone="indigo">{Math.round((img.confidence || 0) * 100)}%</Badge>
+                                </div>
+                                <p className="text-[11px] leading-relaxed text-slate-600">{img.vision_description}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
