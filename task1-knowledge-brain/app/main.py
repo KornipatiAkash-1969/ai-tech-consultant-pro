@@ -74,6 +74,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+class _StripPrefixMiddleware:
+    """Strip optional gateway prefix when invoked through a shared reverse proxy."""
+
+    def __init__(self, app_instance, prefix: str) -> None:
+        self.app_instance = app_instance
+        self.prefix = prefix.rstrip("/")
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope.get("type") in ("http", "websocket"):
+            path = scope.get("path", "")
+            if path == self.prefix or path.startswith(self.prefix + "/"):
+                stripped = path[len(self.prefix) :] or "/"
+                scope = dict(scope)
+                scope["path"] = stripped
+                scope["raw_path"] = stripped.encode("utf-8")
+        await self.app_instance(scope, receive, send)
+
+
+app.add_middleware(_StripPrefixMiddleware, prefix="/api/kb")
+
 ensure_seed_assets()
 screenshots_path = Path(settings.seed_assets_dir) / "screenshots"
 try:

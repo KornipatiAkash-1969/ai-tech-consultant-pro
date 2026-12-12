@@ -12,19 +12,20 @@
       "root": "task1-knowledge-brain",
       "framework": "fastapi",
       "entrypoint": "app/main.py",
-      "routes": [
-        {
-          "src": "/api/kb/(.*)",
-          "transforms": [
-            { "type": "request.path", "op": "set", "args": "/$1" }
-          ]
-        }
+      "rewrites": [
+        { "source": "/api/kb/:path(.*)?", "destination": "/:path" }
       ]
     },
     "task2": {
       "root": "task2-inbox-agent",
-      "framework": "express",
-      "entrypoint": "src/server.ts",
+      "framework": null,
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "functions": {
+        "api/*.ts": {
+          "includeFiles": "data/**"
+        }
+      },
       "bindings": [
         {
           "type": "service",
@@ -33,13 +34,9 @@
           "env": "TASK1_BASE_URL"
         }
       ],
-      "routes": [
-        {
-          "src": "/api/inbox/(.*)",
-          "transforms": [
-            { "type": "request.path", "op": "set", "args": "/$1" }
-          ]
-        }
+      "rewrites": [
+        { "source": "/api/inbox/:path(.*)?", "destination": "/api/index" },
+        { "source": "/(.*)", "destination": "/api/index" }
       ]
     },
     "task3": {
@@ -54,13 +51,8 @@
           "env": "TASK1_BASE_URL"
         }
       ],
-      "routes": [
-        {
-          "src": "/api/scope/(.*)",
-          "transforms": [
-            { "type": "request.path", "op": "set", "args": "/$1" }
-          ]
-        }
+      "rewrites": [
+        { "source": "/api/scope/:path(.*)?", "destination": "/:path" }
       ]
     }
   },

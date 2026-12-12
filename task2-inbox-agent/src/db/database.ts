@@ -183,8 +183,14 @@ export function seedEmailsIfEmpty(db: DatabaseSync): number {
   if (countRow.c > 0) {
     return 0;
   }
-  const datasetPath = path.resolve(__dirname, '..', '..', 'data', 'emails_dataset.json');
-  if (!fs.existsSync(datasetPath)) {
+  const candidatePaths = [
+    path.resolve(__dirname, '..', '..', 'data', 'emails_dataset.json'),
+    path.resolve(process.cwd(), 'data', 'emails_dataset.json'),
+    path.resolve(process.cwd(), 'task2-inbox-agent', 'data', 'emails_dataset.json'),
+    path.resolve(__dirname, '..', '..', '..', 'data', 'emails_dataset.json'),
+  ];
+  const datasetPath = candidatePaths.find((p) => fs.existsSync(p));
+  if (!datasetPath) {
     return 0;
   }
   const items = JSON.parse(fs.readFileSync(datasetPath, 'utf-8')) as Array<{
