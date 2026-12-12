@@ -2,6 +2,8 @@
 
 > **End-to-end AI Tech Consultant platform for software & SaaS agencies:** a multimodal Python Knowledge Brain API (`:8001`), a TypeScript Inbox Agent with closed-loop edit learning & 20-streak safety governance (`:8002`), and a multi-agent Meeting-to-Scope & Baseline-Diff pipeline (`:8003`), unified in a pure-white responsive React dashboard (`:3000`).
 
+**Live Deployment:** https://ai-tech-consultant-pro.vercel.app
+
 ## Architecture
 
 | Folder | Language | Port | Purpose |
@@ -24,9 +26,9 @@
 
 ## Deploy to Cloud
 
-- **Render Blueprint (Recommended — 1 click):** Push to GitHub and in Render click **New + -> Blueprint**, select this repo (`render.yaml`), and set `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` when prompted. Render deploys all 3 APIs + the static UI automatically.
+- **Vercel Services (`vercel.json` — Live at [ai-tech-consultant-pro.vercel.app](https://ai-tech-consultant-pro.vercel.app)):** Deploys `frontend` (Vite), `task1` & `task3` (FastAPI), and `task2` (Node 24 container) together behind `/api/kb`, `/api/inbox`, and `/api/scope` with `TASK1_BASE_URL` service bindings.
+- **Render Blueprint (1 click):** Push to GitHub and in Render click **New + -> Blueprint**, select this repo (`render.yaml`), and set `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` when prompted. Render deploys all 3 APIs + the static UI automatically.
 - **Docker Compose (VPS / Local):** Run `docker compose up --build` (uses per-service `Dockerfile`s with persistent volumes).
-- **Vercel / Static UI + Separate Backends:** Deploy `frontend` (`npm run build`, output `dist`) with `VITE_TASK1_URL`, `VITE_TASK2_URL`, and `VITE_TASK3_URL` pointing to your deployed backend URLs.
 
 ## Further Reading
 
