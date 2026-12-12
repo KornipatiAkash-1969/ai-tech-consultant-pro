@@ -18,13 +18,8 @@
     },
     "task2": {
       "root": "task2-inbox-agent",
-      "buildCommand": "npm run build",
-      "outputDirectory": "dist",
-      "functions": {
-        "api/*.ts": {
-          "includeFiles": "data/**"
-        }
-      },
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel",
       "bindings": [
         {
           "type": "service",
@@ -34,8 +29,7 @@
         }
       ],
       "rewrites": [
-        { "source": "/api/inbox/:path(.*)?", "destination": "/api/index" },
-        { "source": "/(.*)", "destination": "/api/index" }
+        { "source": "/api/inbox/:path(.*)?", "destination": "/:path" }
       ]
     },
     "task3": {
