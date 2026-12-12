@@ -23,7 +23,9 @@ class Settings:
     kb_api_token: str = os.getenv("KB_API_TOKEN", "dev-internal-token")
     scope_db_path: str = os.getenv(
         "SCOPE_DB_PATH",
-        str(Path(__file__).resolve().parents[1] / "data" / "meeting_scope.db"),
+        "/tmp/meeting_scope.db"
+        if os.getenv("VERCEL")
+        else str(Path(__file__).resolve().parents[1] / "data" / "meeting_scope.db"),
     )
     default_hourly_rate: float = float(os.getenv("DEFAULT_HOURLY_RATE", "125.0"))
     default_currency: str = os.getenv("DEFAULT_CURRENCY", "USD")

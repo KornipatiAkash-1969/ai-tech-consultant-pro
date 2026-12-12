@@ -1,0 +1,74 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite",
+      "rewrites": [
+        { "source": "/((?!api/evals|assets/).*)", "destination": "/index.html" }
+      ]
+    },
+    "task1": {
+      "root": "task1-knowledge-brain",
+      "framework": "fastapi",
+      "entrypoint": "app/main.py",
+      "routes": [
+        {
+          "src": "/api/kb/(.*)",
+          "transforms": [
+            { "type": "request.path", "op": "set", "args": "/$1" }
+          ]
+        }
+      ]
+    },
+    "task2": {
+      "root": "task2-inbox-agent",
+      "framework": "express",
+      "entrypoint": "src/server.ts",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "task1",
+          "format": "url",
+          "env": "TASK1_BASE_URL"
+        }
+      ],
+      "routes": [
+        {
+          "src": "/api/inbox/(.*)",
+          "transforms": [
+            { "type": "request.path", "op": "set", "args": "/$1" }
+          ]
+        }
+      ]
+    },
+    "task3": {
+      "root": "task3-meeting-to-scope",
+      "framework": "fastapi",
+      "entrypoint": "app/main.py",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "task1",
+          "format": "url",
+          "env": "TASK1_BASE_URL"
+        }
+      ],
+      "routes": [
+        {
+          "src": "/api/scope/(.*)",
+          "transforms": [
+            { "type": "request.path", "op": "set", "args": "/$1" }
+          ]
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/evals", "destination": { "service": "frontend" } },
+    { "source": "/api/kb/(.*)", "destination": { "service": "task1" } },
+    { "source": "/api/inbox/(.*)", "destination": { "service": "task2" } },
+    { "source": "/api/scope/(.*)", "destination": { "service": "task3" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

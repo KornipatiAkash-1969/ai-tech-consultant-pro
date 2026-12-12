@@ -70,10 +70,21 @@ def seed_projects_if_empty(db_path: str | None = None) -> None:
             )
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
+_BOOTSTRAPPED_SCOPE_DB: str | None = None
+
+
+def _ensure_initialized() -> None:
+    global _BOOTSTRAPPED_SCOPE_DB
+    if _BOOTSTRAPPED_SCOPE_DB == settings.scope_db_path:
+        return
     init_db()
     seed_projects_if_empty()
+    _BOOTSTRAPPED_SCOPE_DB = settings.scope_db_path
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    _ensure_initialized()
     yield
 
 
@@ -91,6 +102,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def ensure_scope_db_ready(request, call_next):
+    _ensure_initialized()
+    return await call_next(request)
 
 
 class CreateProjectRequest(BaseModel):

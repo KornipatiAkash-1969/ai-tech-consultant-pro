@@ -28,7 +28,9 @@ class Settings:
     kb_max_concurrent_requests: int = int(os.getenv("KB_MAX_CONCURRENT_REQUESTS", "3"))
     kb_db_path: str = os.getenv(
         "KB_DB_PATH",
-        str(Path(__file__).resolve().parents[1] / "data" / "knowledge_brain.db"),
+        "/tmp/knowledge_brain.db"
+        if os.getenv("VERCEL")
+        else str(Path(__file__).resolve().parents[1] / "data" / "knowledge_brain.db"),
     )
     seed_assets_dir: str = str(
         Path(__file__).resolve().parents[1] / "data" / "seed_corpus"

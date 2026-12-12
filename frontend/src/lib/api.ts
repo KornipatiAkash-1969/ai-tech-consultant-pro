@@ -1,8 +1,9 @@
-const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env || {};
+const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> & { PROD?: boolean } }).env || {};
+const isProd = Boolean(metaEnv.PROD);
 
-export const TASK1_URL = (metaEnv.VITE_TASK1_URL || 'http://127.0.0.1:8001').replace(/\/+$/, '');
-export const TASK2_URL = (metaEnv.VITE_TASK2_URL || 'http://127.0.0.1:8002').replace(/\/+$/, '');
-export const TASK3_URL = (metaEnv.VITE_TASK3_URL || 'http://127.0.0.1:8003').replace(/\/+$/, '');
+export const TASK1_URL = (metaEnv.VITE_TASK1_URL || (isProd ? '/api/kb' : 'http://127.0.0.1:8001')).replace(/\/+$/, '');
+export const TASK2_URL = (metaEnv.VITE_TASK2_URL || (isProd ? '/api/inbox' : 'http://127.0.0.1:8002')).replace(/\/+$/, '');
+export const TASK3_URL = (metaEnv.VITE_TASK3_URL || (isProd ? '/api/scope' : 'http://127.0.0.1:8003')).replace(/\/+$/, '');
 
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {

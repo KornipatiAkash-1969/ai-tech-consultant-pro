@@ -15,7 +15,11 @@ export const config = {
   claudeFastModel: process.env.CLAUDE_FAST_MODEL || 'claude-3-5-haiku-20241022',
   geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
   geminiModel: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
-  dbPath: process.env.INBOX_DB_PATH || path.resolve(__dirname, '..', 'data', 'inbox_agent.db'),
+  dbPath:
+    process.env.INBOX_DB_PATH ||
+    (process.env.VERCEL
+      ? '/tmp/inbox_agent.db'
+      : path.resolve(__dirname, '..', 'data', 'inbox_agent.db')),
   autonomyThreshold: Number(process.env.INBOX_AUTONOMY_THRESHOLD || 20),
   get hasAnthropicKey(): boolean {
     return Boolean(this.anthropicApiKey);

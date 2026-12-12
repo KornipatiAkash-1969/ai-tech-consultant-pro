@@ -23,8 +23,10 @@ export function createApp() {
   return app;
 }
 
-if (require.main === module) {
-  const app = createApp();
+const app = createApp();
+export default app;
+
+if (require.main === module && !process.env.VERCEL) {
   app.listen(config.port, config.host, () => {
     console.log(`Task 2 Inbox Agent listening on http://${config.host}:${config.port}`);
   });

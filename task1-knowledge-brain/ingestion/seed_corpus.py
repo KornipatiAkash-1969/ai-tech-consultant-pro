@@ -366,10 +366,13 @@ def _render_screenshot(path: Path, title: str, lines: tuple[str, ...]) -> None:
 def ensure_seed_assets() -> Path:
     base = Path(settings.seed_assets_dir)
     screenshots_dir = base / "screenshots"
-    screenshots_dir.mkdir(parents=True, exist_ok=True)
-    for spec in SEED_SPECS:
-        if spec.screenshot_filename:
-            out = screenshots_dir / spec.screenshot_filename
-            if not out.exists():
-                _render_screenshot(out, spec.screenshot_title, spec.screenshot_lines)
+    try:
+        screenshots_dir.mkdir(parents=True, exist_ok=True)
+        for spec in SEED_SPECS:
+            if spec.screenshot_filename:
+                out = screenshots_dir / spec.screenshot_filename
+                if not out.exists():
+                    _render_screenshot(out, spec.screenshot_title, spec.screenshot_lines)
+    except OSError:
+        pass
     return base

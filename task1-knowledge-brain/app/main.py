@@ -33,15 +33,25 @@ async def _daily_sync_loop() -> None:
             pass
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
+_BOOTSTRAPPED_DB: str | None = None
+
+
+async def _ensure_initialized() -> None:
+    global _BOOTSTRAPPED_DB
+    if _BOOTSTRAPPED_DB == settings.kb_db_path:
+        return
     init_db()
     ensure_seed_assets()
-    # Auto-seed initial corpus on first launch if database has 0 active articles
     with get_conn() as conn:
         cnt = conn.execute("SELECT COUNT(*) AS c FROM articles WHERE is_active = 1").fetchone()["c"]
     if cnt == 0:
         await run_ingestion(mode="seed_corpus", max_pages=25)
+    _BOOTSTRAPPED_DB = settings.kb_db_path
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    await _ensure_initialized()
     sync_task = asyncio.create_task(_daily_sync_loop())
     try:
         yield
@@ -66,12 +76,17 @@ app.add_middleware(
 
 ensure_seed_assets()
 screenshots_path = Path(settings.seed_assets_dir) / "screenshots"
-screenshots_path.mkdir(parents=True, exist_ok=True)
-app.mount("/assets/screenshots", StaticFiles(directory=str(screenshots_path)), name="screenshots")
+try:
+    screenshots_path.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
+if screenshots_path.exists():
+    app.mount("/assets/screenshots", StaticFiles(directory=str(screenshots_path)), name="screenshots")
 
 
 @app.middleware("http")
 async def add_request_id(request: Request, call_next):
+    await _ensure_initialized()
     req_id = request.headers.get("x-request-id") or f"req-{uuid.uuid4().hex[:12]}"
     request.state.request_id = req_id
     response = await call_next(request)
