@@ -25,7 +25,7 @@ export function createApp() {
 
 if (require.main === module) {
   const app = createApp();
-  app.listen(config.port, '127.0.0.1', () => {
-    console.log(`Task 2 Inbox Agent listening on http://127.0.0.1:${config.port}`);
+  app.listen(config.port, config.host, () => {
+    console.log(`Task 2 Inbox Agent listening on http://${config.host}:${config.port}`);
   });
 }

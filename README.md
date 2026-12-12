@@ -1,8 +1,8 @@
 # AI Tech Consultant
 
-An end-to-end AI Tech Consultant platform for software and SaaS agencies. One shared **Knowledge Brain** API powers a **Customer Inbox Agent** and a **Meeting-to-Scope Pipeline**, wrapped in a single web dashboard.
+> **End-to-end AI Tech Consultant platform for software & SaaS agencies:** a multimodal Python Knowledge Brain API (`:8001`), a TypeScript Inbox Agent with closed-loop edit learning & 20-streak safety governance (`:8002`), and a multi-agent Meeting-to-Scope & Baseline-Diff pipeline (`:8003`), unified in a pure-white responsive React dashboard (`:3000`).
 
-## What Each Folder Does
+## Architecture
 
 | Folder | Language | Port | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -12,40 +12,22 @@ An end-to-end AI Tech Consultant platform for software and SaaS agencies. One sh
 | `frontend` | TypeScript (React 19 + Vite) | `3000` | Unified 5-screen SaaS command center (`Overview`, `Knowledge`, `Inbox`, `Scope`, `Evals`) |
 | `shared-docs` | Markdown | — | Single-source HTTP API contracts (`shared-docs/API_CONTRACTS.md`) |
 
-## Prerequisites
+## One-Command Local Run
 
-- **Python 3.11+** (`pip install -r requirements.txt`)
-- **Node.js 22+** (uses built-in `node:sqlite`)
-- Optional: Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` for live Claude Sonnet 4 / Haiku 3.5 inference. Without a key, all services run in deterministic local fallback mode.
-
-## One-Command Run
-
-**Windows (PowerShell):**
-```powershell
-.\scripts\run.ps1
-```
-
-**macOS / Linux:**
-```bash
-./scripts/run.sh
-```
-
-Then open:
-- SaaS Dashboard: `http://127.0.0.1:3000`
-- Task 1 Swagger Docs: `http://127.0.0.1:8001/docs`
-- Task 2 Health: `http://127.0.0.1:8002/health`
-- Task 3 Swagger Docs: `http://127.0.0.1:8003/docs`
-
-## Tests & Evaluations
+**Prerequisites:** Python 3.11+ (`pip install -r requirements.txt`) and Node.js 22+ (`node:sqlite`). Copy `.env.example` to `.env` and optionally set `ANTHROPIC_API_KEY` (primary Claude Sonnet 4 / Haiku 3.5) or `GEMINI_API_KEY` (secondary live fallback). Without a key, all services run in deterministic local fallback mode.
 
 ```powershell
-.\scripts\run.ps1 -Test   # Runs Task 1 pytest, Task 2 tsc + tests, Task 3 pytest, Frontend build
-.\scripts\run.ps1 -Eval   # Launches Task 1 and runs 74 eval cases across all 3 tasks
+.\scripts\run.ps1         # Windows PowerShell (or ./scripts/run.sh on macOS/Linux)
+.\scripts\run.ps1 -Test   # Unit tests + TypeScript checks + Vite production build
+.\scripts\run.ps1 -Eval   # 74-case multi-model evaluation benchmark
 ```
+
+## Deploy to Cloud
+
+- **Render Blueprint (Recommended — 1 click):** Push to GitHub and in Render click **New + -> Blueprint**, select this repo (`render.yaml`), and set `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` when prompted. Render deploys all 3 APIs + the static UI automatically.
+- **Docker Compose (VPS / Local):** Run `docker compose up --build` (uses per-service `Dockerfile`s with persistent volumes).
+- **Vercel / Static UI + Separate Backends:** Deploy `frontend` (`npm run build`, output `dist`) with `VITE_TASK1_URL`, `VITE_TASK2_URL`, and `VITE_TASK3_URL` pointing to your deployed backend URLs.
 
 ## Further Reading
 
-- [DESIGN.md](DESIGN.md) — Business problem, architecture diagram, model routing, and tradeoffs
-- [EVALS.md](EVALS.md) — Measured quality, latency, and cost across 74 test cases
-- [AI_LOG.md](AI_LOG.md) — Key engineering prompts and rejected AI output log
-- [shared-docs/API_CONTRACTS.md](shared-docs/API_CONTRACTS.md) — Endpoint schemas for Task 1, 2, and 3
+- [DESIGN.md](DESIGN.md) · [EVALS.md](EVALS.md) · [AI_LOG.md](AI_LOG.md) · [shared-docs/API_CONTRACTS.md](shared-docs/API_CONTRACTS.md)

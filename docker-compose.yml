@@ -1,0 +1,80 @@
+services:
+  task1-knowledge-brain:
+    build:
+      context: .
+      dockerfile: task1-knowledge-brain/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - KB_API_TOKEN=${KB_API_TOKEN:-dev-internal-token}
+      - KB_DB_PATH=/data/knowledge_brain.db
+    volumes:
+      - task1_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  task2-inbox-agent:
+    build:
+      context: .
+      dockerfile: task2-inbox-agent/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8002
+      - TASK1_BASE_URL=http://task1-knowledge-brain:8001
+      - KB_API_TOKEN=${KB_API_TOKEN:-dev-internal-token}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - INBOX_DB_PATH=/data/inbox_agent.db
+    volumes:
+      - task2_data:/data
+    depends_on:
+      task1-knowledge-brain:
+        condition: service_healthy
+
+  task3-meeting-to-scope:
+    build:
+      context: .
+      dockerfile: task3-meeting-to-scope/Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      - TASK1_BASE_URL=http://task1-knowledge-brain:8001
+      - KB_API_TOKEN=${KB_API_TOKEN:-dev-internal-token}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - SCOPE_DB_PATH=/data/meeting_scope.db
+    volumes:
+      - task3_data:/data
+    depends_on:
+      task1-knowledge-brain:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_TASK1_URL: ${VITE_TASK1_URL:-http://127.0.0.1:8001}
+        VITE_TASK2_URL: ${VITE_TASK2_URL:-http://127.0.0.1:8002}
+        VITE_TASK3_URL: ${VITE_TASK3_URL:-http://127.0.0.1:8003}
+    ports:
+      - "3000:80"
+    depends_on:
+      - task1-knowledge-brain
+      - task2-inbox-agent
+      - task3-meeting-to-scope
+
+volumes:
+  task1_data:
+  task2_data:
+  task3_data:

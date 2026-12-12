@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "TypeScript Inbox Agent consuming Task 1 Knowledge Brain API with human review, feedback learning, and 20-consecutive-approval autonomy governance.",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "build": "tsc",
     "start": "ts-node src/server.ts",

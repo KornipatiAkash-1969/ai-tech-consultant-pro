@@ -6,7 +6,8 @@ dotenv.config({ path: path.join(projectRoot, '.env') });
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 export const config = {
-  port: Number(process.env.TASK2_PORT || 8002),
+  host: (process.env.HOST || '127.0.0.1').trim(),
+  port: Number(process.env.PORT || process.env.TASK2_PORT || 8002),
   task1BaseUrl: (process.env.TASK1_BASE_URL || 'http://127.0.0.1:8001').replace(/\/+$/, ''),
   kbApiToken: process.env.KB_API_TOKEN || 'dev-internal-token',
   anthropicApiKey: (process.env.ANTHROPIC_API_KEY || '').trim(),
