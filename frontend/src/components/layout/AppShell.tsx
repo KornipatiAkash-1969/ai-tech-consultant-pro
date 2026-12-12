@@ -107,10 +107,10 @@ export function AppShell({
                 type="button"
                 onClick={() => handleNav(item.href)}
                 className={cn(
-                  'w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer',
+                  'w-full flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer bg-white',
                   active
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'border-indigo-200 text-indigo-700 shadow-xs'
+                    : 'border-transparent text-slate-600 hover:border-slate-200 hover:text-slate-900'
                 )}
               >
                 <Icon className={cn('h-4.5 w-4.5 shrink-0', active ? 'text-indigo-600' : 'text-slate-400')} />
@@ -160,7 +160,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen w-full bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen w-full bg-white text-slate-900">
       <aside className="hidden lg:block lg:w-64 lg:shrink-0 sticky top-0 h-screen">
         {SidebarContent}
       </aside>
@@ -193,7 +193,7 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
             <Badge tone={task1Mode === 'anthropic' || task1Mode === 'gemini_fallback' ? 'indigo' : 'amber'}>
               {modeLabel}
             </Badge>

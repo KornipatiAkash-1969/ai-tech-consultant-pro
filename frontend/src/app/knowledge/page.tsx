@@ -297,7 +297,7 @@ export default function KnowledgePage() {
 
       {tab === 'chat' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
             <Card>
               <CardHeader>
                 <CardTitle>Ask the Knowledge Brain</CardTitle>
@@ -429,7 +429,7 @@ export default function KnowledgePage() {
             )}
           </div>
 
-          <div className="space-y-4 lg:col-span-4">
+          <div className="min-w-0 space-y-4 lg:col-span-4">
             <Card>
               <CardHeader>
                 <CardTitle>Cited Sources ({result?.sources.length || 0})</CardTitle>

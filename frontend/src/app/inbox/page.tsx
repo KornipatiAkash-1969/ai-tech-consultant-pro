@@ -312,7 +312,7 @@ export default function InboxPage() {
       {tab === 'queue' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left email list */}
-          <Card className="lg:col-span-5 flex flex-col max-h-[760px]">
+          <Card className="min-w-0 lg:col-span-5 flex flex-col max-h-[760px]">
             <CardHeader className="space-y-2.5">
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Select value={filterCat} onChange={(e) => setFilterCat(e.target.value)} className="w-full text-xs">
@@ -340,12 +340,12 @@ export default function InboxPage() {
                   <button
                     key={em.id}
                     onClick={() => selectEmail(em.id)}
-                    className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
-                      active ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
+                    className={`w-full px-4 py-3 text-left transition-colors cursor-pointer bg-white ${
+                      active ? 'border border-indigo-200' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-slate-400">{em.id} · {em.split}</span>
+                      <span className={`text-[11px] font-mono ${active ? 'font-semibold text-indigo-700' : 'text-slate-400'}`}>{em.id} · {em.split}</span>
                       <Badge tone={em.status === 'sent' ? 'emerald' : em.status === 'escalated' ? 'amber' : 'slate'}>
                         {em.status}
                       </Badge>
@@ -362,7 +362,7 @@ export default function InboxPage() {
           </Card>
 
           {/* Right review workspace */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
             {!detail ? (
               <EmptyState title="Select an email" description="Choose an email from the queue to inspect or draft a reply." />
             ) : (

@@ -277,8 +277,8 @@ export default function ScopePage() {
       {/* Project & Transcript Controls */}
       <Card>
         <CardContent className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-slate-700">Client Project</label>
               <Select value={selectedPid} onChange={(e) => selectProject(e.target.value)} className="w-full">
                 {projects.map((p) => (
@@ -288,7 +288,7 @@ export default function ScopePage() {
                 ))}
               </Select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-slate-700">Meeting Transcript</label>
               <Select value={selectedTrId} onChange={(e) => setSelectedTrId(e.target.value)} className="w-full">
                 {(detail?.transcripts || []).map((t) => (
