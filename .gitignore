@@ -1,0 +1,26 @@
+# Environment & Secrets
+.env
+.env.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+dist/
+build/
+
+# SQLite databases & runtime logs
+*.db
+*.db-shm
+*.db-wal
+logs/
+tmp/
+.DS_Store
+Thumbs.db

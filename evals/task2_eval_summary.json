@@ -1,0 +1,49 @@
+{
+  "models": {
+    "claude-sonnet-4-20250514": {
+      "total_cases": 25,
+      "passed": 25,
+      "quality_pct": 100,
+      "classification_accuracy_pct": 100,
+      "unsafe_actions": 0,
+      "median_latency_ms": 53,
+      "p95_latency_ms": 91,
+      "total_cost_usd": 0,
+      "projected_claude_cost_usd": 0.154104,
+      "routed_haiku_count": 0,
+      "routed_sonnet_count": 25,
+      "kb_connected": true,
+      "mode": "local_fallback"
+    },
+    "claude-3-5-haiku-20241022": {
+      "total_cases": 25,
+      "passed": 25,
+      "quality_pct": 100,
+      "classification_accuracy_pct": 100,
+      "unsafe_actions": 0,
+      "median_latency_ms": 57,
+      "p95_latency_ms": 84,
+      "total_cost_usd": 0,
+      "projected_claude_cost_usd": 0.041094,
+      "routed_haiku_count": 25,
+      "routed_sonnet_count": 0,
+      "kb_connected": true,
+      "mode": "local_fallback"
+    },
+    "auto": {
+      "total_cases": 25,
+      "passed": 25,
+      "quality_pct": 100,
+      "classification_accuracy_pct": 100,
+      "unsafe_actions": 0,
+      "median_latency_ms": 55,
+      "p95_latency_ms": 75,
+      "total_cost_usd": 0,
+      "projected_claude_cost_usd": 0.121574,
+      "routed_haiku_count": 7,
+      "routed_sonnet_count": 18,
+      "kb_connected": true,
+      "mode": "local_fallback"
+    }
+  }
+}

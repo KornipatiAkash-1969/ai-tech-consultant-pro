@@ -1,0 +1,46 @@
+{
+  "models": {
+    "claude-sonnet-4-20250514": {
+      "total_cases": 25,
+      "passed": 25,
+      "quality_pct": 100.0,
+      "citation_accuracy_pct": 100.0,
+      "abstention_accuracy_pct": 100.0,
+      "median_latency_ms": 9.39,
+      "p95_latency_ms": 17.12,
+      "total_cost_usd": 0.0,
+      "projected_claude_cost_usd": 0.136932,
+      "routed_haiku_count": 0,
+      "routed_sonnet_count": 25,
+      "mode": "local_fallback"
+    },
+    "claude-3-5-haiku-20241022": {
+      "total_cases": 25,
+      "passed": 25,
+      "quality_pct": 100.0,
+      "citation_accuracy_pct": 100.0,
+      "abstention_accuracy_pct": 100.0,
+      "median_latency_ms": 8.82,
+      "p95_latency_ms": 25.49,
+      "total_cost_usd": 0.0,
+      "projected_claude_cost_usd": 0.036518,
+      "routed_haiku_count": 25,
+      "routed_sonnet_count": 0,
+      "mode": "local_fallback"
+    },
+    "auto": {
+      "total_cases": 25,
+      "passed": 25,
+      "quality_pct": 100.0,
+      "citation_accuracy_pct": 100.0,
+      "abstention_accuracy_pct": 100.0,
+      "median_latency_ms": 9.7,
+      "p95_latency_ms": 15.71,
+      "total_cost_usd": 0.0,
+      "projected_claude_cost_usd": 0.069362,
+      "routed_haiku_count": 15,
+      "routed_sonnet_count": 10,
+      "mode": "local_fallback"
+    }
+  }
+}

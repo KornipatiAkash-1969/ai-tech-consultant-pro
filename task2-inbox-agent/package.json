@@ -1,0 +1,23 @@
+{
+  "name": "task2-inbox-agent",
+  "version": "1.0.0",
+  "description": "TypeScript Inbox Agent consuming Task 1 Knowledge Brain API with human review, feedback learning, and 20-consecutive-approval autonomy governance.",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node src/server.ts",
+    "dev": "ts-node src/server.ts",
+    "eval": "ts-node src/evaluation/run_eval.ts",
+    "test": "node --require ts-node/register --test tests/inbox_agent.test.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}
