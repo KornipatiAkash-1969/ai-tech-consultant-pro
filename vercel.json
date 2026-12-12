@@ -18,7 +18,6 @@
     },
     "task2": {
       "root": "task2-inbox-agent",
-      "framework": null,
       "buildCommand": "npm run build",
       "outputDirectory": "dist",
       "functions": {
